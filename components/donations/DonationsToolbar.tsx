@@ -1,4 +1,5 @@
-import { Search, Filter, Download } from "lucide-react";
+import Link from "next/link";
+import { Search, Filter, Download, QrCode } from "lucide-react";
 
 interface Props {
   searchTerm: string;
@@ -40,6 +41,13 @@ export function DonationsToolbar({ searchTerm, statusFilter, onSearchChange, onS
       <button onClick={onExport} className="flex items-center gap-2 px-4 py-2.5 bg-gray-50 text-gray-600 font-medium rounded-xl hover:bg-gray-100 text-sm">
         <Download className="w-4 h-4" /> Export
       </button>
+
+      <Link
+        href="/donations/verify"
+        className="flex items-center gap-2 px-4 py-2.5 bg-primary/10 text-primary hover:bg-primary/20 font-medium rounded-xl transition text-sm"
+      >
+        <QrCode className="w-4 h-4" /> Verify Receipt
+      </Link>
     </div>
   );
 }
