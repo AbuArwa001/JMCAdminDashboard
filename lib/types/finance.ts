@@ -6,6 +6,7 @@ export interface CategoryData {
     id?: string;
     category_name: string;
     color: string;
+    icon?: string;
     donations?: DonationDrive[];
     total_amount?: number;
     created_at?: string;

@@ -6,10 +6,11 @@ import { toast } from "sonner";
 import { Loader2, Save, Palette } from "lucide-react";
 import { updateCategory, createCategory } from "@/lib/api_data";
 import { CategoryColorPicker } from "./CategoryColorPicker";
+import { CategoryIconPicker } from "./CategoryIconPicker";
 import { CategoryPreviewCard } from "./CategoryPreviewCard";
 
 interface CategoryFormProps {
-  initialData?: { id?: string; category_name: string; color: string; };
+  initialData?: { id?: string; category_name: string; color: string; icon?: string };
   isEditing?: boolean;
 }
 
@@ -19,6 +20,7 @@ export default function CategoryForm({ initialData, isEditing = false }: Categor
   const [formData, setFormData] = useState({
     category_name: initialData?.category_name || "",
     color: initialData?.color || "#006838",
+    icon: initialData?.icon || "",
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -30,8 +32,11 @@ export default function CategoryForm({ initialData, isEditing = false }: Categor
       toast.success(isEditing ? "Category updated" : "Category created");
       router.push("/categories");
       router.refresh();
-    } catch { toast.error("Failed to save category"); }
-    finally { setIsLoading(false); }
+    } catch {
+      toast.error("Failed to save category");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -44,7 +49,7 @@ export default function CategoryForm({ initialData, isEditing = false }: Categor
           <h3 className="font-bold text-sm tracking-wide" style={{ fontFamily: "var(--font-cinzel), serif" }}>
             {isEditing ? "Edit Category" : "New Category"}
           </h3>
-          <p className="text-[11px] text-gray-400">Name and colour identifier for this fund type</p>
+          <p className="text-[11px] text-gray-400">Name, icon, and colour identifier for this fund type</p>
         </div>
       </div>
 
@@ -61,8 +66,14 @@ export default function CategoryForm({ initialData, isEditing = false }: Categor
           />
         </div>
 
+        <CategoryIconPicker
+          selectedIcon={formData.icon}
+          color={formData.color}
+          onSelect={(icon) => setFormData({ ...formData, icon })}
+        />
+
         <CategoryColorPicker color={formData.color} onChange={(color) => setFormData({ ...formData, color })} />
-        <CategoryPreviewCard name={formData.category_name} color={formData.color} />
+        <CategoryPreviewCard name={formData.category_name} color={formData.color} icon={formData.icon} />
 
         <div className="flex items-center justify-between pt-2 border-t border-gray-100">
           <button type="button" onClick={() => router.back()} className="btn-secondary">Cancel</button>

@@ -15,7 +15,11 @@ export const getCategoryById = async (id: string): Promise<CategoryData | null> 
     } catch { return null; }
 };
 
-export const createCategory = async (data: { category_name: string; color: string; }) => {
+export const createCategory = async (data: {
+    category_name: string;
+    color: string;
+    icon?: string;
+}) => {
     const res = await api.post('api/v1/categories/', data);
     return res.data;
 };
@@ -24,7 +28,11 @@ export const deleteCategory = async (id: string) => {
     await api.delete(`api/v1/categories/${id}/`);
 };
 
-export const updateCategory = async (id: string, data: { category_name: string; color: string; }) => {
+export const updateCategory = async (id: string, data: {
+    category_name: string;
+    color: string;
+    icon?: string;
+}) => {
     const res = await api.put(`api/v1/categories/${id}/`, data);
     return res.data;
 };
