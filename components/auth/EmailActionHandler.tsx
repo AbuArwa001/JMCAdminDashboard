@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { applyActionCode, checkActionCode, sendPasswordResetEmail } from "firebase/auth";
+import { applyActionCode, checkActionCode } from "firebase/auth";
 import { toast } from "sonner";
+import api from "@/lib/api";
 import { auth } from "@/lib/firebase";
 import { AuthActionError, AuthActionLoading, AuthActionSuccess } from "./AuthActionStatus";
 
@@ -65,7 +66,7 @@ export function EmailActionHandler({ mode, oobCode }: { mode: NonResetActionMode
     if (!email) return;
     setSendingReset(true);
     try {
-      await sendPasswordResetEmail(auth, email);
+      await api.post("/api/v1/auth/password-reset", { email });
       setResetSent(true);
       toast.success("Password reset email sent!");
     } catch {

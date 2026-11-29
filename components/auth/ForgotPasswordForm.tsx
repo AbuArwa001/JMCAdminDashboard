@@ -4,8 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
-import { auth } from "@/lib/firebase";
-import { sendPasswordResetEmail } from "firebase/auth";
+import api from "@/lib/api";
 
 export function ForgotPasswordForm() {
   const router = useRouter();
@@ -17,16 +16,12 @@ export function ForgotPasswordForm() {
     e.preventDefault();
     setIsLoading(true);
     try {
-      await sendPasswordResetEmail(auth, email);
+      await api.post("/api/v1/auth/password-reset", { email: email.trim() });
       setEmailSent(true);
       toast.success("Password reset email sent! Check your inbox.");
     } catch (error: any) {
-      const code = error.code;
-      let msg = "Failed to send reset email";
-      if (code === 'auth/user-not-found') msg = "No account found with this email";
-      else if (code === 'auth/invalid-email') msg = "Invalid email address";
-      else if (code === 'auth/too-many-requests') msg = "Too many requests. Please try again later";
-      toast.error(msg);
+      const detail = error?.response?.data?.detail;
+      toast.error(typeof detail === "string" ? detail : "Failed to send reset email");
     } finally {
       setIsLoading(false);
     }
