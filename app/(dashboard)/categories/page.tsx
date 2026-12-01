@@ -11,7 +11,7 @@ import { CategoriesGridView } from "@/components/categories/CategoriesGridView";
 import { CategoryQuickPerformance } from "@/components/categories/CategoryQuickPerformance";
 
 export default function CategoriesPage() {
-  const { categories, isLoading, handleDelete } = useCategoriesPage();
+  const { categories, growth, isLoading, handleDelete } = useCategoriesPage();
   const [searchTerm, setSearchTerm] = useState("");
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
 
@@ -47,6 +47,7 @@ export default function CategoriesPage() {
         totalCategories={categories.length}
         topCategory={topCategory}
         totalAmount={totalAmount}
+        growth={growth}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

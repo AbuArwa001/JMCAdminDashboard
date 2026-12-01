@@ -1,18 +1,26 @@
 "use client";
 import { motion } from "framer-motion";
-import { Layers, TrendingUp, Award, DollarSign } from "lucide-react";
+import { Layers, TrendingUp, TrendingDown, Award, DollarSign } from "lucide-react";
+import { CategoryGrowthStats } from "@/hooks/use-categories-page";
 
 interface StatsHeaderProps {
   totalCategories: number;
   topCategory: { name: string; value: number };
   totalAmount: number;
+  growth?: CategoryGrowthStats;
 }
 
 export default function StatsHeader({
   totalCategories,
   topCategory,
   totalAmount,
+  growth,
 }: StatsHeaderProps) {
+  const pct = growth?.percentage ?? 0;
+  const isPositive = pct > 0;
+  const isNegative = pct < 0;
+  const growthText = `${isPositive ? "+" : ""}${pct.toFixed(1)}%`;
+
   const stats = [
     {
       label: "Total Categories",
@@ -37,11 +45,12 @@ export default function StatsHeader({
       bg: "bg-emerald-50",
     },
     {
-      label: "Growth",
-      value: "+12.5%",
-      icon: TrendingUp,
-      color: "text-indigo-600",
-      bg: "bg-indigo-50",
+      label: "30-Day Growth",
+      value: growthText,
+      subValue: "vs prev 30d",
+      icon: isNegative ? TrendingDown : TrendingUp,
+      color: isNegative ? "text-rose-600" : isPositive ? "text-emerald-600" : "text-indigo-600",
+      bg: isNegative ? "bg-rose-50" : isPositive ? "bg-emerald-50" : "bg-indigo-50",
     },
   ];
 
@@ -66,9 +75,7 @@ export default function StatsHeader({
             )}
           </div>
           <div>
-            <p className="text-sm font-medium text-gray-500 mb-1">
-              {stat.label}
-            </p>
+            <p className="text-sm font-medium text-gray-500 mb-1">{stat.label}</p>
             <h3 className="text-xl font-bold text-gray-900">{stat.value}</h3>
           </div>
         </motion.div>
