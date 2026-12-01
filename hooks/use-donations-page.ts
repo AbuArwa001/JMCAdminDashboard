@@ -18,8 +18,9 @@ export function useDonationsPage() {
       const driveMap = (drives || []).reduce((acc: any, d: any) => ({ ...acc, [d.id]: d }), {});
 
       const mapped = (txs || []).map((t: any): Transaction => {
-        const drive = t.donation && typeof t.donation === "object" ? t.donation : driveMap[t.donation_id || t.donation];
-        const catId = drive?.category_id || drive?.category;
+        const donObj = t.donation && typeof t.donation === "object" ? t.donation : null;
+        const drive = driveMap[t.donation_id || donObj?.id || t.donation] || donObj;
+        const catId = donObj?.category_id || drive?.category_id || drive?.category;
         const name = (catId && catMap[catId]) || drive?.categoryName || (typeof t.category === "string" ? t.category : "General");
         const donorName = resolveDonorName({ ...t, donation: drive }, "Anonymous");
         return { ...t, donation: drive || t.donation, category: name, user_name: donorName };
