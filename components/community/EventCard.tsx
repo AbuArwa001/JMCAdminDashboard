@@ -16,7 +16,7 @@ export function EventCard({ event, onGallery, onNotify, onEdit, onDelete }: Prop
     <div className="group bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 overflow-hidden flex flex-col relative">
       <div className="h-48 bg-gray-100 relative">
         {event.cover_image ? (
-          <Image src={getMediaUrl(event.cover_image)} alt={event.title} fill className="object-cover group-hover:scale-105 transition-transform duration-500" />
+          <Image src={getMediaUrl(event.cover_image)} alt={event.title} fill unoptimized className="object-cover group-hover:scale-105 transition-transform duration-500" />
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-amber-100 to-orange-50 flex items-center justify-center">
             <ImageIcon className="w-10 h-10 text-amber-300" />
@@ -34,7 +34,16 @@ export function EventCard({ event, onGallery, onNotify, onEdit, onDelete }: Prop
         <div className="space-y-2 mt-auto text-sm text-gray-600 font-medium">
           <div className="flex items-center"><span className="w-5 mr-2 opacity-50">📅</span>{format(new Date(event.event_date), "MMMM d, yyyy")} @ {event.start_time}</div>
           <div className="flex items-center"><span className="w-5 mr-2 opacity-50">📍</span>{event.venue_name}</div>
-          {event.guest_name && <div className="flex items-center"><span className="w-5 mr-2 opacity-50">🎙️</span>{event.guest_name}</div>}
+          {event.guest_name && (
+            <div className="flex items-center gap-2 pt-1">
+              {event.guest_photo ? (
+                <img src={getMediaUrl(event.guest_photo)} alt={event.guest_name} className="w-6 h-6 rounded-full object-cover border border-amber-300 shrink-0" />
+              ) : (
+                <span className="w-5 opacity-50">🎙️</span>
+              )}
+              <span>{event.guest_name}</span>
+            </div>
+          )}
         </div>
       </div>
       <div className="px-6 py-4 border-t border-gray-100 bg-gray-50 flex justify-between items-center gap-2">

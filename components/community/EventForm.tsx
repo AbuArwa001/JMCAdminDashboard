@@ -2,6 +2,7 @@ import { useState } from "react";
 import { format } from "date-fns";
 import { Sparkles, Loader2 } from "lucide-react";
 import api from "@/lib/api";
+import { getMediaUrl } from "@/lib/media-utils";
 import RichTextEditor from "@/components/RichTextEditor";
 
 interface Props {
@@ -67,8 +68,20 @@ export function EventForm({ initial, categories, onClose, onSuccess, isSaving, s
           <div className="flex justify-between items-center"><label className="block text-sm font-semibold">Story Details</label><button type="button" onClick={handleGenerateAI} disabled={isGeneratingAI} className="text-xs px-3 py-1.5 bg-amber-50 text-amber-700 rounded-lg flex items-center gap-1.5 font-bold border border-amber-200">{isGeneratingAI ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}AI Generate</button></div>
           <RichTextEditor value={form.story || ""} onChange={(c) => setForm({ ...form, story: c })} placeholder="Event description..." />
         </div>
-        <div><label className="block text-sm font-semibold mb-1">Cover Image</label><input type="file" accept="image/*" onChange={(e) => setCoverImage(e.target.files?.[0] || null)} className="text-sm" /></div>
-        <div><label className="block text-sm font-semibold mb-1">Guest Photo</label><input type="file" accept="image/*" onChange={(e) => setGuestPhoto(e.target.files?.[0] || null)} className="text-sm" /></div>
+        <div className="space-y-2">
+          <label className="block text-sm font-semibold">Cover Image</label>
+          {(coverImage || form.cover_image) && (
+            <img src={coverImage ? URL.createObjectURL(coverImage) : getMediaUrl(form.cover_image)} alt="Cover preview" className="h-24 w-40 object-cover rounded-lg border border-gray-200" />
+          )}
+          <input type="file" accept="image/*" onChange={(e) => setCoverImage(e.target.files?.[0] || null)} className="text-sm" />
+        </div>
+        <div className="space-y-2">
+          <label className="block text-sm font-semibold">Guest Photo</label>
+          {(guestPhoto || form.guest_photo) && (
+            <img src={guestPhoto ? URL.createObjectURL(guestPhoto) : getMediaUrl(form.guest_photo)} alt="Guest preview" className="h-20 w-20 object-cover rounded-full border border-amber-300" />
+          )}
+          <input type="file" accept="image/*" onChange={(e) => setGuestPhoto(e.target.files?.[0] || null)} className="text-sm" />
+        </div>
         <div className="md:col-span-2 flex items-center p-3 bg-green-50 rounded-xl border border-green-100"><input type="checkbox" id="published" checked={form.published} onChange={(e) => setForm({ ...form, published: e.target.checked })} className="h-4 w-4" /><label htmlFor="published" className="ml-2 text-sm font-semibold text-green-800">Publish Immediately</label></div>
       </div>
       <div className="flex justify-end gap-3 pt-4 border-t border-gray-100"><button type="button" onClick={onClose} className="btn-secondary" disabled={isSaving}>Cancel</button><button type="submit" disabled={isSaving} className="btn-primary">Save Event</button></div>

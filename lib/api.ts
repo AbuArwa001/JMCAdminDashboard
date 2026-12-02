@@ -5,15 +5,12 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_RENDE
 
 const api = axios.create({
     baseURL: API_URL,
-    headers: {
-        'Content-Type': 'application/json',
-    },
 });
 
 api.interceptors.request.use(
     (config: InternalAxiosRequestConfig) => {
         if (config.data instanceof FormData && config.headers) {
-            delete config.headers['Content-Type'];
+            config.headers.delete('Content-Type');
         }
         if (typeof window !== 'undefined') {
             const token = Cookies.get('firebaseToken');
