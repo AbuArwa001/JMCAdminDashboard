@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Plus } from "lucide-react";
 import { GridCardSkeleton } from "@/components/ui/PremiumSkeletons";
 import { ProcessingModal } from "@/components/ui/ProcessingModal";
@@ -15,6 +15,18 @@ export default function EventsPage() {
     isSaving, setIsSaving, fetchData, deleteEvent, notifyEvent
   } = useEventsPage();
   const [editingEvent, setEditingEvent] = useState<any>(null);
+  const formRef = useRef<HTMLDivElement>(null);
+
+  const handleEdit = (item: any) => {
+    setEditingEvent({
+      ...item,
+      category: item.category_id ?? item.category ?? "",
+      start_time: item.start_time ? String(item.start_time).slice(0, 5) : "10:00",
+      end_time: item.end_time ? String(item.end_time).slice(0, 5) : "",
+    });
+    setShowForm(true);
+    setTimeout(() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+  };
 
   if (loading) return <GridCardSkeleton />;
 
@@ -30,16 +42,19 @@ export default function EventsPage() {
         </button>
       </div>
 
-      {showForm && (
-        <EventForm
-          initial={editingEvent}
-          categories={categories}
-          onClose={() => { setShowForm(false); setEditingEvent(null); }}
-          onSuccess={() => { setShowForm(false); setEditingEvent(null); fetchData(); }}
-          isSaving={isSaving}
-          setIsSaving={setIsSaving}
-        />
-      )}
+      <div ref={formRef}>
+        {showForm && (
+          <EventForm
+            key={editingEvent?.id ?? "new"}
+            initial={editingEvent}
+            categories={categories}
+            onClose={() => { setShowForm(false); setEditingEvent(null); }}
+            onSuccess={() => { setShowForm(false); setEditingEvent(null); fetchData(); }}
+            isSaving={isSaving}
+            setIsSaving={setIsSaving}
+          />
+        )}
+      </div>
 
       <ProcessingModal isOpen={isSaving} />
       {galleryEvent && <EventGalleryModal event={galleryEvent} onClose={() => setGalleryEvent(null)} onRefresh={fetchData} />}
@@ -51,7 +66,7 @@ export default function EventsPage() {
             event={ev}
             onGallery={setGalleryEvent}
             onNotify={notifyEvent}
-            onEdit={(item) => { setEditingEvent({ ...item, category: item.category || "" }); setShowForm(true); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+            onEdit={handleEdit}
             onDelete={deleteEvent}
           />
         ))}
