@@ -12,6 +12,9 @@ const api = axios.create({
 
 api.interceptors.request.use(
     (config: InternalAxiosRequestConfig) => {
+        if (config.data instanceof FormData && config.headers) {
+            delete config.headers['Content-Type'];
+        }
         if (typeof window !== 'undefined') {
             const token = Cookies.get('firebaseToken');
             if (token && config.headers) {

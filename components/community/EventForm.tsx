@@ -39,7 +39,10 @@ export function EventForm({ initial, categories, onClose, onSuccess, isSaving, s
     setIsSaving(true);
     try {
       const data = new FormData();
-      Object.keys(form).forEach((k) => { if (form[k] !== null && form[k] !== "") data.append(k, form[k]); });
+      Object.keys(form).forEach((k) => {
+        if (k === "cover_image" || k === "guest_photo") return;
+        if (form[k] !== null && form[k] !== undefined && form[k] !== "") data.append(k, String(form[k]));
+      });
       if (coverImage) data.append("cover_image", coverImage);
       if (guestPhoto) data.append("guest_photo", guestPhoto);
       const url = form.id ? `/api/v1/events/${form.id}/` : "/api/v1/events/";
