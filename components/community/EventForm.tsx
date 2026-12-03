@@ -17,7 +17,8 @@ interface Props {
 export function EventForm({ initial, categories, onClose, onSuccess, isSaving, setIsSaving }: Props) {
   const [form, setForm] = useState(initial || {
     title: "", category: "", story: "", event_date: format(new Date(), "yyyy-MM-dd"),
-    start_time: "10:00", end_time: "", venue_name: "", venue_address: "", venue_map_link: "", guest_name: "", published: true
+    start_time: "10:00", end_time: "", venue_name: "", venue_address: "", venue_map_link: "",
+    guest_name: "", tags: "", is_registration_required: false, published: true
   });
   const [coverImage, setCoverImage] = useState<File | null>(null);
   const [guestPhoto, setGuestPhoto] = useState<File | null>(null);
@@ -41,8 +42,8 @@ export function EventForm({ initial, categories, onClose, onSuccess, isSaving, s
     try {
       const data = new FormData();
       Object.keys(form).forEach((k) => {
-        if (k === "cover_image" || k === "guest_photo") return;
-        if (form[k] !== null && form[k] !== undefined && form[k] !== "") data.append(k, String(form[k]));
+        if (k === "cover_image" || k === "guest_photo" || k === "gallery_images" || k === "registrations") return;
+        if (form[k] !== null && form[k] !== undefined && (form[k] !== "" || k === "tags")) data.append(k, String(form[k]));
       });
       if (coverImage) data.append("cover_image", coverImage);
       if (guestPhoto) data.append("guest_photo", guestPhoto);
@@ -82,7 +83,9 @@ export function EventForm({ initial, categories, onClose, onSuccess, isSaving, s
           )}
           <input type="file" accept="image/*" onChange={(e) => setGuestPhoto(e.target.files?.[0] || null)} className="text-sm" />
         </div>
-        <div className="md:col-span-2 flex items-center p-3 bg-green-50 rounded-xl border border-green-100"><input type="checkbox" id="published" checked={form.published} onChange={(e) => setForm({ ...form, published: e.target.checked })} className="h-4 w-4" /><label htmlFor="published" className="ml-2 text-sm font-semibold text-green-800">Publish Immediately</label></div>
+        <div className="md:col-span-2"><label className="block text-sm font-semibold mb-1">Tags (comma-separated)</label><input type="text" className="form-input" value={form.tags || ""} onChange={(e) => setForm({ ...form, tags: e.target.value })} placeholder="Medical, Free, Community, Youth" /></div>
+        <div className="flex items-center p-3 bg-amber-50 rounded-xl border border-amber-100"><input type="checkbox" id="reg_req" checked={Boolean(form.is_registration_required)} onChange={(e) => setForm({ ...form, is_registration_required: e.target.checked })} className="h-4 w-4" /><label htmlFor="reg_req" className="ml-2 text-sm font-semibold text-amber-800">Require Registration</label></div>
+        <div className="flex items-center p-3 bg-green-50 rounded-xl border border-green-100"><input type="checkbox" id="published" checked={form.published} onChange={(e) => setForm({ ...form, published: e.target.checked })} className="h-4 w-4" /><label htmlFor="published" className="ml-2 text-sm font-semibold text-green-800">Publish Immediately</label></div>
       </div>
       <div className="flex justify-end gap-3 pt-4 border-t border-gray-100"><button type="button" onClick={onClose} className="btn-secondary" disabled={isSaving}>Cancel</button><button type="submit" disabled={isSaving} className="btn-primary">Save Event</button></div>
     </form>

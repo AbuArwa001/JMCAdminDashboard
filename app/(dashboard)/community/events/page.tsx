@@ -8,6 +8,7 @@ import { useEventsPage } from "@/hooks/use-events-page";
 import { EventCard } from "@/components/community/EventCard";
 import { EventForm } from "@/components/community/EventForm";
 import { EventGalleryModal } from "@/components/community/EventGalleryModal";
+import { EventRegistrationsModal } from "@/components/community/EventRegistrationsModal";
 
 export default function EventsPage() {
   const {
@@ -15,12 +16,15 @@ export default function EventsPage() {
     isSaving, setIsSaving, fetchData, deleteEvent, notifyEvent
   } = useEventsPage();
   const [editingEvent, setEditingEvent] = useState<any>(null);
+  const [registrationsEvent, setRegistrationsEvent] = useState<any>(null);
   const formRef = useRef<HTMLDivElement>(null);
 
   const handleEdit = (item: any) => {
     setEditingEvent({
       ...item,
       category: item.category_id ?? item.category ?? "",
+      tags: Array.isArray(item.tags) ? item.tags.join(", ") : (item.tags || ""),
+      is_registration_required: Boolean(item.is_registration_required),
       start_time: item.start_time ? String(item.start_time).slice(0, 5) : "10:00",
       end_time: item.end_time ? String(item.end_time).slice(0, 5) : "",
     });
@@ -58,6 +62,7 @@ export default function EventsPage() {
 
       <ProcessingModal isOpen={isSaving} />
       {galleryEvent && <EventGalleryModal event={galleryEvent} onClose={() => setGalleryEvent(null)} onRefresh={fetchData} />}
+      {registrationsEvent && <EventRegistrationsModal event={registrationsEvent} onClose={() => setRegistrationsEvent(null)} />}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
         {events.map((ev) => (
@@ -65,6 +70,7 @@ export default function EventsPage() {
             key={ev.id}
             event={ev}
             onGallery={setGalleryEvent}
+            onRegistrations={setRegistrationsEvent}
             onNotify={notifyEvent}
             onEdit={handleEdit}
             onDelete={deleteEvent}
