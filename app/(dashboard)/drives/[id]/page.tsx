@@ -45,6 +45,7 @@ export default function DriveDetailsPage({ params }: { params: { id: string } })
           <DonorsTable
             donations={driveDonations}
             driveTitle={drive.title}
+            driveTarget={Number(drive.target_amount) || 0}
             onDonationDeleted={(deletedId) => {
               setDonations((prev) => prev.filter((d) => d.id !== deletedId));
               fetchDrive();

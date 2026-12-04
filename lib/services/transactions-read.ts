@@ -1,8 +1,12 @@
 import api from "../api";
 
 export const getTransactionsByDonationDrive = async (driveId: string) => {
-    const response = await api.get(`api/v1/transactions/?donation_id=${driveId}`);
-    return Array.isArray(response.data) ? response.data : (response.data?.results || []);
+    const response = await api.get(`api/v1/transactions/?donation_id=${encodeURIComponent(driveId)}&limit=1000`);
+    const rows = Array.isArray(response.data) ? response.data : (response.data?.results || []);
+    return rows.filter((tx: any) => {
+        const txDriveId = tx?.donation_id || tx?.donation?.id;
+        return !txDriveId || String(txDriveId) === String(driveId);
+    });
 };
 
 export const getTransactions = async () => {

@@ -25,12 +25,12 @@ export function useDriveDetail(id: string) {
   const driveDonations: Donation[] = (donations || []).map((d) => ({
     id: d.id,
     donorName: resolveDonorName({ ...d, drive }, "Anonymous"),
-    amount: d.amount,
+    amount: Number(d.amount) || 0,
     category: d.category || (category ? category.category_name : "General"),
     driveId: d.donation?.id || d.donation_id || id,
-    status: d.payment_status === "Completed" ? "Completed" : "Pending",
+    status: (d.payment_status || "Pending") as Donation["status"],
     date: d.donated_at ? d.donated_at.toString() : (d.date || new Date().toISOString()),
-    paymentMethod: d.payment_method === "M-Pesa" ? "M-Pesa" : "Cash",
+    paymentMethod: (d.payment_method || "Cash") as Donation["paymentMethod"],
   }));
 
   return { drive, loading, category, donations, setDonations, driveDonations, fetchDrive };
