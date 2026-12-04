@@ -4,6 +4,7 @@ const nextConfig = {
         RENDER_API_URL: process.env.RENDER_API_URL,
     },
     images: {
+        unoptimized: true,
         remotePatterns: [
             {
                 protocol: 'http',
