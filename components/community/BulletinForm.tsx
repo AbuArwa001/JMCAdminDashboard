@@ -33,7 +33,12 @@ export function BulletinForm({ onClose, onSuccess, isSubmitting, setIsSubmitting
       await api.post("/api/v1/bulletins/", data);
       toast.success("Bulletin uploaded successfully.");
       onSuccess();
-    } catch { toast.error("Failed to upload bulletin."); } finally { setIsSubmitting(false); }
+    } catch (err: any) {
+      const msg = err?.response?.status === 413
+        ? "PDF file is too large for the server (increase Nginx client_max_body_size)."
+        : (err?.response?.data?.detail || "Failed to upload bulletin.");
+      toast.error(typeof msg === "string" ? msg : "Failed to upload bulletin.");
+    } finally { setIsSubmitting(false); }
   };
 
   return (
