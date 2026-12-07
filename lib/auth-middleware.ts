@@ -7,6 +7,7 @@ export const PUBLIC_PATHS = [
     '/forgot-password',
     '/auth/action',
     '/verify-receipt',
+    '/verify-itikaf',
     '/privacy-policy',
     '/privacy',
     '/delete-account',
