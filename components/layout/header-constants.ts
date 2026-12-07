@@ -12,6 +12,7 @@ export const PAGE_TITLES: Record<string, string> = {
   "/community/khutba": "Friday Khutba",
   "/community/events": "Events",
   "/community/bulletins": "Friday Bulletins",
+  "/community/itikaf": "Itikaf Connect",
   "/community/duas": "Duas",
   "/community/quran": "Quran",
   "/community/prayer-times": "Prayer Timings",
