@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import * as XLSX from "xlsx";
-import { Archive, CalendarPlus, Download, MoonStar } from "lucide-react";
+import { Archive, CalendarPlus, CreditCard, Download, MoonStar } from "lucide-react";
 import { toast } from "sonner";
 import PermissionGuard from "@/components/auth/PermissionGuard";
 import { deleteItikafRegistration, getItikafRegistrations, getItikafSeasons, ItikafRegistration, ItikafSeason, updateItikafRegistration } from "@/lib/services/itikaf";
@@ -13,7 +13,7 @@ import { ItikafBulkProgressModal } from "@/components/itikaf/ItikafBulkProgressM
 import { ItikafSeasonModal } from "@/components/itikaf/ItikafSeasonModal";
 import { downloadItikafDossierPdf } from "@/lib/itikaf-dossier-pdf";
 import { downloadItikafCardPdf } from "@/lib/itikaf-card-pdf";
-import { BulkZipProgress, downloadBulkApprovedZip } from "@/lib/itikaf-zip-export";
+import { BulkZipProgress, downloadBulkApprovedZip, downloadBulkCardsZip } from "@/lib/itikaf-zip-export";
 
 export default function ItikafAdminPage() {
   const [rows, setRows] = useState<ItikafRegistration[]>([]);
@@ -60,7 +60,7 @@ export default function ItikafAdminPage() {
   const handleSort = (k: ItikafSortKey) => { if (sortKey === k) setSortDir((d) => (d === "asc" ? "desc" : "asc")); else { setSortKey(k); setSortDir(k === "created_at" ? "desc" : "asc"); } };
   const handleSave = async (id: number, status: string, admin_notes: string) => { const u = await updateItikafRegistration(id, { status, admin_notes }); setRows((p) => p.map((r) => (r.id === id ? u : r))); toast.success(`Status updated to ${status}`); };
   const handleDelete = async (r: ItikafRegistration) => { if (!confirm(`Delete registration for ${r.full_name}?`)) return; await deleteItikafRegistration(r.id); setRows((p) => p.filter((x) => x.id !== r.id)); toast.success("Registration deleted"); };
-  const handleBulkZip = async () => { if (!zipTargets.length) { toast.error("No Approved applicants to package."); return; } try { await downloadBulkApprovedZip(zipTargets, setZipProgress); toast.success(`Downloaded ZIP for ${zipTargets.length} participant(s)`); } catch { toast.error("Failed to generate ZIP"); } finally { setTimeout(() => setZipProgress(null), 500); } };
+  const handleBulkZip = async (cardsOnly = false) => { if (!zipTargets.length) { toast.error("No Approved applicants to package."); return; } try { await (cardsOnly ? downloadBulkCardsZip : downloadBulkApprovedZip)(zipTargets, setZipProgress); toast.success(`Downloaded ${cardsOnly ? "Print Cards" : "Dossiers"} ZIP for ${zipTargets.length} participant(s)`); } catch { toast.error("Failed to generate ZIP"); } finally { setTimeout(() => setZipProgress(null), 500); } };
   const handleExportExcel = () => { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filtered.map((r, i) => ({ "#": i + 1, Season: r.season_label, Code: r.registration_code, "Full Name": r.full_name, "ID No": r.id_number, Phone: r.phone_number, Area: r.residential_area, "Next of Kin": r.next_of_kin_name, "NOK Phone": r.next_of_kin_phone, Medical: r.medical_condition, Status: r.status }))), "Itikaf"); XLSX.writeFile(wb, `itikaf_${(activeSeason || "all").replace(/\//g, "-")}.xlsx`); };
 
   return (
@@ -79,7 +79,10 @@ export default function ItikafAdminPage() {
             <button onClick={() => setSeasonModalOpen(true)} className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold hover:bg-amber-100">
               <CalendarPlus className="w-4 h-4" /> New / Manage Year
             </button>
-            <button onClick={handleBulkZip} disabled={zipTargets.length === 0} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#062E2B] to-teal-800 text-white text-xs font-bold shadow-sm disabled:opacity-40">
+            <button onClick={() => handleBulkZip(true)} disabled={zipTargets.length === 0} className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#C99335] text-[#062E2B] text-xs font-extrabold shadow-sm hover:opacity-95 disabled:opacity-40">
+              <CreditCard className="w-4 h-4" /> Bulk Cards ZIP ({zipTargets.length})
+            </button>
+            <button onClick={() => handleBulkZip(false)} disabled={zipTargets.length === 0} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#062E2B] to-teal-800 text-white text-xs font-bold shadow-sm disabled:opacity-40">
               <Archive className="w-4 h-4 text-[#FDE68A]" /> Approved ZIP ({zipTargets.length})
             </button>
             <button onClick={handleExportExcel} className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border border-gray-200 text-gray-700 text-xs font-semibold hover:bg-gray-50">
