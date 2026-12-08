@@ -8,6 +8,8 @@ export const PUBLIC_PATHS = [
     '/auth/action',
     '/verify-receipt',
     '/verify-itikaf',
+    '/itikaf-register',
+    '/donate',
     '/privacy-policy',
     '/privacy',
     '/delete-account',

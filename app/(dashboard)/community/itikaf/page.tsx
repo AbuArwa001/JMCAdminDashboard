@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import * as XLSX from "xlsx";
-import { Archive, CalendarPlus, CreditCard, Download, MoonStar } from "lucide-react";
+import { Archive, CalendarPlus, CreditCard, Download, MoonStar, QrCode } from "lucide-react";
 import { toast } from "sonner";
 import PermissionGuard from "@/components/auth/PermissionGuard";
 import { deleteItikafRegistration, getItikafRegistrations, getItikafSeasons, ItikafRegistration, ItikafSeason, updateItikafRegistration } from "@/lib/services/itikaf";
@@ -11,6 +11,7 @@ import { ItikafDetailModal } from "@/components/itikaf/ItikafDetailModal";
 import { ItikafToolbar, ItikafFilterState, EMPTY_ITIKAF_FILTERS } from "@/components/itikaf/ItikafToolbar";
 import { ItikafBulkProgressModal } from "@/components/itikaf/ItikafBulkProgressModal";
 import { ItikafSeasonModal } from "@/components/itikaf/ItikafSeasonModal";
+import { ItikafQrPosterModal } from "@/components/itikaf/ItikafQrPosterModal";
 import { downloadItikafDossierPdf } from "@/lib/itikaf-dossier-pdf";
 import { downloadItikafCardPdf } from "@/lib/itikaf-card-pdf";
 import { BulkZipProgress, downloadBulkApprovedZip, downloadBulkCardsZip } from "@/lib/itikaf-zip-export";
@@ -20,6 +21,7 @@ export default function ItikafAdminPage() {
   const [seasons, setSeasons] = useState<ItikafSeason[]>([]);
   const [activeSeason, setActiveSeason] = useState<string>("");
   const [seasonModalOpen, setSeasonModalOpen] = useState(false);
+  const [qrPosterOpen, setQrPosterOpen] = useState(false);
   const [filters, setFilters] = useState<ItikafFilterState>(EMPTY_ITIKAF_FILTERS);
   const [sortKey, setSortKey] = useState<ItikafSortKey>("created_at");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
@@ -79,6 +81,9 @@ export default function ItikafAdminPage() {
             <button onClick={() => setSeasonModalOpen(true)} className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold hover:bg-amber-100">
               <CalendarPlus className="w-4 h-4" /> New / Manage Year
             </button>
+            <button onClick={() => setQrPosterOpen(true)} className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-teal-50 border border-teal-200 text-teal-900 text-xs font-bold hover:bg-teal-100">
+              <QrCode className="w-4 h-4" /> Form QR Poster
+            </button>
             <button onClick={() => handleBulkZip(true)} disabled={zipTargets.length === 0} className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#C99335] text-[#062E2B] text-xs font-extrabold shadow-sm hover:opacity-95 disabled:opacity-40">
               <CreditCard className="w-4 h-4" /> Bulk Cards ZIP ({zipTargets.length})
             </button>
@@ -99,6 +104,7 @@ export default function ItikafAdminPage() {
         <ItikafTable rows={filtered} selectedIds={selectedIds} sortKey={sortKey} sortDir={sortDir} onSort={handleSort} onToggleSelect={(id) => setSelectedIds((p) => { const n = new Set(p); n.has(id) ? n.delete(id) : n.add(id); return n; })} onToggleAllApproved={() => setSelectedIds((p) => eligibleApproved.every((r) => p.has(r.id)) ? new Set() : new Set(eligibleApproved.map((r) => r.id)))} onInspect={setSelected} onDownloadDossier={(r) => downloadItikafDossierPdf(r)} onDownloadCard={(r) => downloadItikafCardPdf(r)} onQuickApprove={(r) => handleSave(r.id, "Approved", r.admin_notes || "")} onDelete={handleDelete} />
         <ItikafDetailModal reg={selected} onClose={() => setSelected(null)} onSave={handleSave} />
         <ItikafSeasonModal open={seasonModalOpen} seasons={seasons} onClose={() => setSeasonModalOpen(false)} onUpdated={setSeasons} />
+        <ItikafQrPosterModal open={qrPosterOpen} seasonLabel={activeSeason || (seasons[0]?.season_label ?? "1447/2026")} onClose={() => setQrPosterOpen(false)} />
         <ItikafBulkProgressModal progress={zipProgress} />
       </div>
     </PermissionGuard>
