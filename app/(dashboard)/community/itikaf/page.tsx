@@ -2,10 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import * as XLSX from "xlsx";
-import { Archive, CalendarPlus, CreditCard, Download, MoonStar, QrCode } from "lucide-react";
+import { Archive, CalendarPlus, CreditCard, Download, Lock, LockOpen, MoonStar, QrCode } from "lucide-react";
 import { toast } from "sonner";
 import PermissionGuard from "@/components/auth/PermissionGuard";
-import { deleteItikafRegistration, getItikafRegistrations, getItikafSeasons, ItikafRegistration, ItikafSeason, updateItikafRegistration } from "@/lib/services/itikaf";
+import { deleteItikafRegistration, getItikafRegistrations, getItikafSeasons, ItikafRegistration, ItikafSeason, updateItikafRegistration, updateItikafSeason } from "@/lib/services/itikaf";
 import { ItikafTable, ItikafSortKey } from "@/components/itikaf/ItikafTable";
 import { ItikafDetailModal } from "@/components/itikaf/ItikafDetailModal";
 import { ItikafToolbar, ItikafFilterState, EMPTY_ITIKAF_FILTERS } from "@/components/itikaf/ItikafToolbar";
@@ -59,6 +59,8 @@ export default function ItikafAdminPage() {
   const zipTargets = useMemo(() => selectedIds.size > 0 ? eligibleApproved.filter((r) => selectedIds.has(r.id)) : eligibleApproved, [eligibleApproved, selectedIds]);
   const counts = useMemo(() => ({ total: seasonRows.length, approved: seasonRows.filter((r) => r.status === "Approved").length, pending: seasonRows.filter((r) => r.status === "Pending").length, checkedIn: seasonRows.filter((r) => r.status === "Checked-In").length }), [seasonRows]);
 
+  const activeSeasonObj = useMemo(() => seasons.find((s) => s.season_label === activeSeason) || null, [seasons, activeSeason]);
+  const handleToggleSeasonOpen = async () => { if (!activeSeasonObj) return; const u = await updateItikafSeason(activeSeasonObj.id, { is_open: !activeSeasonObj.is_open }); setSeasons((p) => p.map((s) => (s.id === u.id ? u : s))); toast.success(`${u.season_label} registration ${u.is_open ? "reopened" : "closed"}`); };
   const handleSort = (k: ItikafSortKey) => { if (sortKey === k) setSortDir((d) => (d === "asc" ? "desc" : "asc")); else { setSortKey(k); setSortDir(k === "created_at" ? "desc" : "asc"); } };
   const handleSave = async (id: number, status: string, admin_notes: string) => { const u = await updateItikafRegistration(id, { status, admin_notes }); setRows((p) => p.map((r) => (r.id === id ? u : r))); toast.success(`Status updated to ${status}`); };
   const handleDelete = async (r: ItikafRegistration) => { if (!confirm(`Delete registration for ${r.full_name}?`)) return; await deleteItikafRegistration(r.id); setRows((p) => p.filter((x) => x.id !== r.id)); toast.success("Registration deleted"); };
@@ -78,6 +80,11 @@ export default function ItikafAdminPage() {
               <option value="">All Years ({rows.length})</option>
               {seasons.map((s) => <option key={s.id} value={s.season_label}>{s.season_label} {s.is_open ? "• Open" : "• Closed"}</option>)}
             </select>
+            {activeSeasonObj && (
+              <button onClick={handleToggleSeasonOpen} className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border text-xs font-bold ${activeSeasonObj.is_open ? "bg-rose-50 border-rose-200 text-rose-700 hover:bg-rose-100" : "bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100"}`}>
+                {activeSeasonObj.is_open ? <><Lock className="w-3.5 h-3.5" /> Close Season</> : <><LockOpen className="w-3.5 h-3.5" /> Reopen Season</>}
+              </button>
+            )}
             <button onClick={() => setSeasonModalOpen(true)} className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold hover:bg-amber-100">
               <CalendarPlus className="w-4 h-4" /> New / Manage Year
             </button>

@@ -17,6 +17,7 @@ export function ItikafSeasonModal({ open, seasons, onClose, onUpdated }: Props) 
   const [greg, setGreg] = useState("2027");
   const [title, setTitle] = useState("Itikaf 1448 / 2027");
   const [capacity, setCapacity] = useState("");
+  const [maxPerUser, setMaxPerUser] = useState("3");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [saving, setSaving] = useState(false);
@@ -36,6 +37,7 @@ export function ItikafSeasonModal({ open, seasons, onClose, onUpdated }: Props) 
         hijri_year: hijri.trim(),
         gregorian_year: Number(greg),
         max_capacity: capacity ? Number(capacity) : null,
+        max_per_user: maxPerUser ? Math.max(1, Number(maxPerUser)) : 3,
         start_date: startDate || null,
         end_date: endDate || null,
         is_open: true,
@@ -76,8 +78,9 @@ export function ItikafSeasonModal({ open, seasons, onClose, onUpdated }: Props) 
             <input type="number" value={greg} onChange={(e) => syncDefaults(hijri, e.target.value)} placeholder="Gregorian Year (e.g. 2027)" className={cls} />
             <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title" className={`${cls} col-span-2`} />
             <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} title="Start Date" className={cls} />
-            <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} title="End Date" className={cls} />
-            <input type="number" min="1" value={capacity} onChange={(e) => setCapacity(e.target.value)} placeholder="Max Capacity (optional)" className={`${cls} col-span-2`} />
+            <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} title="Closing Deadline (auto-closes after this date)" className={cls} />
+            <input type="number" min="1" value={capacity} onChange={(e) => setCapacity(e.target.value)} placeholder="Max Capacity (optional)" className={cls} />
+            <input type="number" min="1" max="20" value={maxPerUser} onChange={(e) => setMaxPerUser(e.target.value)} placeholder="Max Apps / User (3)" title="Max applications per user account" className={cls} />
           </div>
           <button type="submit" disabled={saving} className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#062E2B] text-white text-xs font-bold hover:bg-[#0B4F4A] disabled:opacity-50">
             {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5 text-[#FDE68A]" />} Create Itikaf Year
@@ -90,7 +93,7 @@ export function ItikafSeasonModal({ open, seasons, onClose, onUpdated }: Props) 
             <div key={s.id} className="flex items-center justify-between p-3 rounded-xl border border-gray-100 bg-gray-50/60 text-xs">
               <div>
                 <div className="font-bold text-gray-900">{s.title} <span className="font-mono text-teal-700">({s.season_label})</span></div>
-                <div className="text-[11px] text-gray-500">{s.registration_count} registered{s.max_capacity ? ` / ${s.max_capacity} max` : ""}</div>
+                <div className="text-[11px] text-gray-500">{s.registration_count} registered{s.max_capacity ? ` / ${s.max_capacity} max` : ""} • Limit {s.max_per_user ?? 3}/user{s.end_date ? ` • Closes ${s.end_date}` : ""}</div>
               </div>
               <div className="flex items-center gap-2">
                 <button onClick={() => toggleOpen(s)} className={`px-2.5 py-1 rounded-full text-[10px] font-bold border ${s.is_open ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-gray-100 text-gray-500 border-gray-200"}`}>

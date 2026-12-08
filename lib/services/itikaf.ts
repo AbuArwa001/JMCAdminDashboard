@@ -9,6 +9,7 @@ export interface ItikafSeason {
   start_date?: string | null;
   end_date?: string | null;
   max_capacity?: number | null;
+  max_per_user?: number;
   description?: string | null;
   is_open: boolean;
   registration_count: number;
