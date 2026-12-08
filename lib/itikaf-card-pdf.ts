@@ -20,11 +20,11 @@ export async function appendItikafCardPages(doc: jsPDF, reg: ItikafRegistration,
   doc.setFillColor(201, 147, 53); doc.rect(0, 14.5, 85.6, 0.9, "F");
   doc.setDrawColor(201, 147, 53); doc.setLineWidth(0.5); doc.roundedRect(1.8, 1.8, 82, 50.4, 2.5, 2.5, "S");
 
-  if (logo) { try { doc.addImage(logo, detectImgFormat(logo), 4, 2.8, 10, 10); } catch {} }
+  if (logo) { try { doc.setFillColor(255, 255, 255); doc.roundedRect(3.5, 2.2, 11.2, 11.2, 1.8, 1.8, "F"); doc.addImage(logo, detectImgFormat(logo), 4.2, 2.8, 9.8, 10); } catch {} }
   doc.setTextColor(201, 147, 53); doc.setFont("helvetica", "bold"); doc.setFontSize(6.2);
-  doc.text("JAMIA MOSQUE COMMITTEE • NAIROBI", 16, 6.8);
+  doc.text("JAMIA MOSQUE COMMITTEE | NAIROBI", 16.5, 6.8);
   doc.setTextColor(255, 255, 255); doc.setFontSize(8.5);
-  doc.text(`OFFICIAL ITIKAF PASS • ${reg.season_label}`, 16, 11.4);
+  doc.text(`OFFICIAL ITIKAF PASS - ${reg.season_label}`, 16.5, 11.4);
 
   if (passport) {
     try {
@@ -39,11 +39,11 @@ export async function appendItikafCardPages(doc: jsPDF, reg: ItikafRegistration,
   doc.text(reg.registration_code, 28, 30.5);
   doc.setFont("helvetica", "normal"); doc.setFontSize(6.5); doc.setTextColor(226, 232, 240);
   doc.text(`ID NO: ${reg.id_number}`, 28, 35.5);
-  doc.text(`AREA: ${reg.residential_area}`, 28, 39.5);
+  doc.text(`AREA: ${(reg.residential_area || "").replace(/[—–]/g, "-")}`, 28, 39.5);
 
   doc.setFillColor(201, 147, 53); doc.roundedRect(4.5, 44.2, 76.6, 5.6, 1.4, 1.4, "F");
   doc.setTextColor(6, 46, 43); doc.setFont("helvetica", "bold"); doc.setFontSize(6.5);
-  doc.text(`STATUS: ${reg.status.toUpperCase()}   •   SPIRITUAL RETREAT ACCESS PASS`, 42.8, 47.9, { align: "center" });
+  doc.text(`STATUS: ${reg.status.toUpperCase()}  |  SPIRITUAL RETREAT ACCESS PASS`, 42.8, 47.9, { align: "center" });
 
   // BACK WITH QR VERIFICATION
   doc.addPage([85.6, 54], "landscape");

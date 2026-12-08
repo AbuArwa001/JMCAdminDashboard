@@ -25,14 +25,14 @@ export async function buildItikafDossierPdf(reg: ItikafRegistration): Promise<js
   doc.setTextColor(201, 147, 53);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9);
-  doc.text("JAMIA MOSQUE COMMITTEE • NAIROBI", 46, 15);
+  doc.text("JAMIA MOSQUE COMMITTEE | NAIROBI", 46, 15);
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(17);
   doc.text(`ITIKAF PARTICIPANT DOSSIER`, 46, 24);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.5);
   doc.setTextColor(209, 250, 229);
-  doc.text(`Season ${reg.season_label}  •  Official Verification Code: ${reg.registration_code}`, 46, 32);
+  doc.text(`Season ${reg.season_label}  |  Official Verification Code: ${reg.registration_code}`, 46, 32);
 
   doc.setFillColor(255, 255, 255);
   doc.roundedRect(170, 6, 28, 28, 3, 3, "F");
@@ -60,7 +60,7 @@ export async function buildItikafDossierPdf(reg: ItikafRegistration): Promise<js
   doc.setTextColor(71, 85, 105);
   doc.setFont("helvetica", "normal");
   doc.text(`ID / Passport No: ${reg.id_number}`, 60, 80);
-  doc.text(`Mobile: ${reg.phone_number}   •   Area: ${reg.residential_area}`, 60, 86);
+  doc.text(`Mobile: ${reg.phone_number}  |  Area: ${(reg.residential_area || "").replace(/[—–]/g, "-")}`, 60, 86);
   doc.text(`Submitted: ${new Date(reg.created_at).toLocaleString()}`, 60, 92);
 
   const section = (title: string, y: number) => {

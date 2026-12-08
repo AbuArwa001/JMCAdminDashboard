@@ -35,7 +35,7 @@ export function ItikafQrPosterModal({ open, seasonLabel, onClose }: Props) {
       doc.setDrawColor(201, 147, 53); doc.setLineWidth(1.5); doc.roundedRect(10, 10, 190, 277, 6, 6, "S");
       if (logo) { try { doc.setFillColor(255, 255, 255); doc.roundedRect(85, 22, 40, 40, 6, 6, "F"); doc.addImage(logo, detectImgFormat(logo), 89, 26, 32, 32); } catch {} }
       doc.setTextColor(201, 147, 53); doc.setFont("helvetica", "bold"); doc.setFontSize(12);
-      doc.text("JAMIA MOSQUE COMMITTEE • NAIROBI", 105, 76, { align: "center" });
+      doc.text("JAMIA MOSQUE COMMITTEE | NAIROBI", 105, 76, { align: "center" });
       doc.setTextColor(255, 255, 255); doc.setFontSize(28);
       doc.text(`ITIKAF CONNECT ${seasonLabel || "1447/2026"}`, 105, 92, { align: "center" });
       doc.setFont("helvetica", "normal"); doc.setFontSize(13); doc.setTextColor(209, 250, 229);
@@ -44,7 +44,7 @@ export function ItikafQrPosterModal({ open, seasonLabel, onClose }: Props) {
       doc.addImage(qr, "PNG", 57, 125, 96, 96);
       doc.setFillColor(201, 147, 53); doc.roundedRect(35, 240, 140, 14, 4, 4, "F");
       doc.setTextColor(6, 46, 43); doc.setFont("helvetica", "bold"); doc.setFontSize(12);
-      doc.text("NO APP REQUIRED • REGISTER IN 60 SECONDS", 105, 249, { align: "center" });
+      doc.text("NO APP REQUIRED  |  REGISTER IN 60 SECONDS", 105, 249, { align: "center" });
       doc.setTextColor(203, 213, 225); doc.setFont("helvetica", "normal"); doc.setFontSize(10);
       doc.text(formUrl, 105, 270, { align: "center" });
       doc.save(`Jamia_Itikaf_Registration_QR_Poster_${(seasonLabel || "1447-2026").replace(/\//g, "-")}.pdf`);
