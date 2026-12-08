@@ -5,9 +5,10 @@ import { CheckCircle2, CreditCard, Loader2, Upload } from "lucide-react";
 import { ItikafRegistration, ItikafSeason } from "@/lib/services/itikaf";
 import { ItikafExecutiveCard } from "./ItikafExecutiveCard";
 import { downloadItikafCardPdf } from "@/lib/itikaf-card-pdf";
+import { getEstatesForRegion, ITIKAF_REGIONS, OTHER_ESTATE_OPTION } from "@/lib/itikaf-locations";
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_RENDER_API_URL || process.env.RENDER_API_URL || "https://donations-api.jamiamosque.co.ke").replace(/\/$/, "");
-const AREAS = ["South C", "South B", "Parklands", "Eastleigh", "Kilimani", "Westlands", "Lavington", "Kileleshwa", "Lang'ata", "Karen", "Kasarani", "Mwiki", "Pangani", "Ngara", "Nairobi CBD", "Other"];
+const REGION_NAMES = Object.keys(ITIKAF_REGIONS);
 const RELATIONS = ["Spouse", "Parent", "Brother / Sister", "Son / Daughter", "Relative / Guardian", "Friend"];
 const MEDICALS = ["None", "Diabetes", "Hypertension", "Asthma", "Allergies", "Heart Condition"];
 
@@ -20,7 +21,9 @@ export function PublicItikafForm() {
   const [pass, setPass] = useState<ItikafRegistration | null>(null);
 
   const [fullName, setFullName] = useState(""), [idNo, setIdNo] = useState(""), [phone, setPhone] = useState("");
-  const [area, setArea] = useState(AREAS[0]), [customArea, setCustomArea] = useState("");
+  const [region, setRegion] = useState(REGION_NAMES[0]);
+  const [estate, setEstate] = useState(getEstatesForRegion(REGION_NAMES[0])[0]);
+  const [customArea, setCustomArea] = useState("");
   const [nokName, setNokName] = useState(""), [relation, setRelation] = useState(RELATIONS[0]), [nokPhone, setNokPhone] = useState("");
   const [medical, setMedical] = useState("None");
   const [passportFile, setPassportFile] = useState<File | null>(null), [idFile, setIdFile] = useState<File | null>(null);
@@ -35,7 +38,7 @@ export function PublicItikafForm() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const resolvedArea = area === "Other" ? customArea.trim() : area;
+    const resolvedArea = estate === OTHER_ESTATE_OPTION ? customArea.trim() : `${estate} (${region})`;
     if (!fullName.trim() || !idNo.trim() || !phone.trim() || !resolvedArea || !nokName.trim() || !nokPhone.trim() || !passportFile || !idFile) {
       setErr("Please fill all required fields and upload both Passport Photo and ID/Passport copy.");
       return;
@@ -88,8 +91,9 @@ export function PublicItikafForm() {
           <div><label className="text-xs font-bold text-gray-700">Full Name *</label><input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Abdullahi Hassan" className={`${cls} mt-1`} /></div>
           <div><label className="text-xs font-bold text-gray-700">National ID / Passport No *</label><input value={idNo} onChange={(e) => setIdNo(e.target.value)} placeholder="ID or Passport number" className={`${cls} mt-1`} /></div>
           <div><label className="text-xs font-bold text-gray-700">Mobile Number *</label><input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="0712 345 678" className={`${cls} mt-1`} /></div>
-          <div><label className="text-xs font-bold text-gray-700">Residential Area *</label><select value={area} onChange={(e) => setArea(e.target.value)} className={`${cls} mt-1`}>{AREAS.map((a) => <option key={a} value={a}>{a}</option>)}</select></div>
-          {area === "Other" && <div className="sm:col-span-2"><label className="text-xs font-bold text-gray-700">Specify Estate / Town *</label><input value={customArea} onChange={(e) => setCustomArea(e.target.value)} placeholder="Enter residential area" className={`${cls} mt-1`} /></div>}
+          <div><label className="text-xs font-bold text-gray-700">Region *</label><select value={region} onChange={(e) => { setRegion(e.target.value); setEstate(getEstatesForRegion(e.target.value)[0]); }} className={`${cls} mt-1`}>{REGION_NAMES.map((r) => <option key={r} value={r}>{r}</option>)}</select></div>
+          <div><label className="text-xs font-bold text-gray-700">Estate / Neighbourhood *</label><select value={estate} onChange={(e) => setEstate(e.target.value)} className={`${cls} mt-1`}>{getEstatesForRegion(region).map((es) => <option key={es} value={es}>{es}</option>)}</select></div>
+          {estate === OTHER_ESTATE_OPTION && <div className="sm:col-span-2"><label className="text-xs font-bold text-gray-700">Specify Estate / Town *</label><input value={customArea} onChange={(e) => setCustomArea(e.target.value)} placeholder="Enter residential area" className={`${cls} mt-1`} /></div>}
           <div><label className="text-xs font-bold text-gray-700">Next of Kin Name *</label><input value={nokName} onChange={(e) => setNokName(e.target.value)} placeholder="Emergency contact name" className={`${cls} mt-1`} /></div>
           <div><label className="text-xs font-bold text-gray-700">Relationship *</label><select value={relation} onChange={(e) => setRelation(e.target.value)} className={`${cls} mt-1`}>{RELATIONS.map((r) => <option key={r} value={r}>{r}</option>)}</select></div>
           <div className="sm:col-span-2"><label className="text-xs font-bold text-gray-700">Next of Kin Phone *</label><input value={nokPhone} onChange={(e) => setNokPhone(e.target.value)} placeholder="0722 000 111" className={`${cls} mt-1`} /></div>
