@@ -6,7 +6,7 @@ export function useRoleForm(onSuccess: () => void) {
   const [roleForm, setRoleForm] = useState({ role_name: "", description: "", color: "#c99335", permissions: [] as string[] });
 
   const resetForm = (role?: RoleDetail | null) => {
-    setRoleForm(role ? { role_name: role.role_name, description: role.description || "", color: role.color || "#c99335", permissions: [...role.permissions] } : { role_name: "", description: "", color: "#c99335", permissions: [] });
+    setRoleForm(role ? { role_name: role.role_name, description: role.description || "", color: role.color || "#c99335", permissions: [...(role.permissions || [])] } : { role_name: "", description: "", color: "#c99335", permissions: [] });
   };
 
   const togglePermission = (permKey: string) => {
@@ -17,7 +17,7 @@ export function useRoleForm(onSuccess: () => void) {
   };
 
   const toggleGroupAll = (group: PermissionGroup) => {
-    const keys = group.permissions.map((p) => p.key);
+    const keys = (group.permissions || []).map((p) => p.key);
     const all = keys.every((k) => roleForm.permissions.includes(k));
     setRoleForm((prev) => ({
       ...prev,
@@ -28,22 +28,32 @@ export function useRoleForm(onSuccess: () => void) {
   const createRole = async () => {
     if (!roleForm.role_name.trim()) { toast.error("Role title is required"); return false; }
     if (roleForm.permissions.length === 0) { toast.error("Please grant at least one permission"); return false; }
-    await createRbacRole({ role_name: roleForm.role_name.trim(), description: roleForm.description.trim() || undefined, color: roleForm.color, permissions: roleForm.permissions });
-    toast.success(`Role "${roleForm.role_name}" created`);
-    onSuccess();
-    return true;
+    try {
+      await createRbacRole({ role_name: roleForm.role_name.trim(), description: roleForm.description.trim() || undefined, color: roleForm.color, permissions: roleForm.permissions });
+      toast.success(`Role "${roleForm.role_name}" created`);
+      onSuccess();
+      return true;
+    } catch (err: any) {
+      toast.error(err?.response?.data?.detail || "Could not create role");
+      return false;
+    }
   };
 
   const updateRole = async (role: RoleDetail) => {
-    await updateRbacRole(role.id, {
-      role_name: role.is_system ? undefined : roleForm.role_name.trim(),
-      description: roleForm.description.trim() || undefined,
-      color: roleForm.color,
-      permissions: role.is_system ? undefined : roleForm.permissions,
-    });
-    toast.success(`Role "${role.role_name}" updated`);
-    onSuccess();
-    return true;
+    try {
+      await updateRbacRole(role.id, {
+        role_name: role.is_system ? undefined : roleForm.role_name.trim(),
+        description: roleForm.description.trim() || undefined,
+        color: roleForm.color,
+        permissions: role.is_system ? undefined : roleForm.permissions,
+      });
+      toast.success(`Role "${role.role_name}" updated`);
+      onSuccess();
+      return true;
+    } catch (err: any) {
+      toast.error(err?.response?.data?.detail || "Could not update role");
+      return false;
+    }
   };
 
   return { roleForm, setRoleForm, resetForm, togglePermission, toggleGroupAll, createRole, updateRole };

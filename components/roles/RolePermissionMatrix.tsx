@@ -14,9 +14,10 @@ export function RolePermissionMatrix({
 }: Props) {
   return (
     <div className="space-y-4">
-      {permissionGroups.map((group) => {
-        const groupKeys = group.permissions.map((p) => p.key);
-        const allSelected = groupKeys.every((k) => selectedPermissions.includes(k));
+      {(permissionGroups || []).map((group) => {
+        const perms = Array.isArray(group?.permissions) ? group.permissions : [];
+        const groupKeys = perms.map((p) => p.key);
+        const allSelected = groupKeys.length > 0 && groupKeys.every((k) => selectedPermissions.includes(k));
 
         return (
           <div key={group.group} className="p-4 rounded-2xl bg-gray-50/80 border border-gray-200">
@@ -29,7 +30,7 @@ export function RolePermissionMatrix({
               </button>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {group.permissions.map((perm) => {
+              {perms.map((perm) => {
                 const isChecked = selectedPermissions.includes(perm.key);
                 return (
                   <label
