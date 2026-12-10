@@ -33,14 +33,37 @@ export function TransferHistoryTable({ history, isLoading }: Props) {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-50">
+            {!isLoading && history.length === 0 && (
+              <tr>
+                <td colSpan={5} className="py-10 text-center text-gray-400">No treasury transfers recorded yet.</td>
+              </tr>
+            )}
             {history.map((t) => (
               <tr key={t.id} className="hover:bg-gray-50/50">
-                <td className="py-3 px-2 font-bold text-gray-800">{t.destination_account_details?.account_name || "Account"}</td>
-                <td className="py-3 px-2 font-mono font-bold text-gray-900">KES {t.amount.toLocaleString()}</td>
+                <td className="py-3 px-2">
+                  <div className="font-bold text-gray-800">
+                    {t.destination_account_details
+                      ? `${t.destination_account_details.bank_name} — ${t.destination_account_details.account_name}`
+                      : "Account"}
+                  </div>
+                  {t.destination_account_details?.account_number && (
+                    <div className="text-[10px] font-mono text-gray-400">
+                      Paybill {t.destination_account_details.paybill_number || "N/A"} • Acc {t.destination_account_details.account_number}
+                    </div>
+                  )}
+                </td>
+                <td className="py-3 px-2 font-mono font-bold text-gray-900">KES {Number(t.amount).toLocaleString()}</td>
                 <td className="py-3 px-2 font-mono text-gray-500">{t.transaction_reference || "N/A"}</td>
                 <td className="py-3 px-2 text-gray-400">{new Date(t.created_at).toLocaleDateString()}</td>
                 <td className="py-3 px-2 text-right">
-                  <span className={clsx("px-2 py-0.5 rounded-full text-[10px] font-bold border", t.status === "Completed" ? "bg-emerald-50 text-emerald-600 border-emerald-200" : "bg-amber-50 text-amber-600 border-amber-200")}>
+                  <span className={clsx(
+                    "px-2 py-0.5 rounded-full text-[10px] font-bold border",
+                    t.status === "Completed"
+                      ? "bg-emerald-50 text-emerald-600 border-emerald-200"
+                      : t.status === "Failed"
+                        ? "bg-rose-50 text-rose-600 border-rose-200"
+                        : "bg-amber-50 text-amber-600 border-amber-200"
+                  )}>
                     {t.status}
                   </span>
                 </td>

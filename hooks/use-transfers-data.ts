@@ -31,11 +31,13 @@ export function useTransfersData(initialTo: string) {
     setIsSubmitting(true);
     try {
       await initiateTransfer(Number(formData.amount), formData.destination_account, formData.description);
-      toast.success("Transfer initiated successfully.");
+      toast.success("B2B settlement submitted to M-Pesa. Status will update once Safaricom confirms.");
       setFormData({ destination_account: "", amount: "", description: "Transfer from JMC Donation Account" });
       refresh();
-    } catch { toast.error("Failed to initiate transfer."); }
-    finally { setIsSubmitting(false); }
+    } catch (err: any) {
+      const msg = err?.response?.data?.detail || "Failed to initiate transfer.";
+      toast.error(typeof msg === "string" ? msg : "Failed to initiate transfer.");
+    } finally { setIsSubmitting(false); }
   };
 
   return { accounts, history, isLoading, isSubmitting, formData, setFormData, handleSend, refresh };

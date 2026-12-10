@@ -1,8 +1,8 @@
 import api from "../api";
 import { Transfer } from "../types/finance";
 
-export const initiateTransfer = async (amount: number, destination_account: string, description?: string) => {
-    const response = await api.post('api/v1/transfers', { amount, destination_account, description });
+export const initiateTransfer = async (amount: number, destination_account_id: string, description?: string) => {
+    const response = await api.post('api/v1/transfers/', { amount, destination_account_id, description });
     return response.data;
 };
 
