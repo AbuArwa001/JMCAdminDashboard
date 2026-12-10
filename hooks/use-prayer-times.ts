@@ -4,7 +4,11 @@ import { format } from "date-fns";
 
 export function usePrayerTimes() {
   const [cities, setCities] = useState<any[]>([]), [overrides, setOverrides] = useState<any[]>([]);
-  const [settings, setSettings] = useState({ calculation_method: "MUSLIM_WORLD_LEAGUE" });
+  const [settings, setSettings] = useState({
+    calculation_method: "MUSLIM_WORLD_LEAGUE",
+    hijri_day_offset: 0,
+    hijri_rollover_at_maghrib: true,
+  });
   const [loading, setLoading] = useState(true), [isSubmitting, setIsSubmitting] = useState(false);
   const [previewCityId, setPreviewCityId] = useState<number | "">("");
   const [previewDate, setPreviewDate] = useState(format(new Date(), "yyyy-MM-dd"));
