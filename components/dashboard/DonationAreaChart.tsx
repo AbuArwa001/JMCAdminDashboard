@@ -1,10 +1,16 @@
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 
+const formatAxis = (v: number) => {
+  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`;
+  if (v >= 1_000) return `${v % 1000 === 0 ? v / 1000 : (v / 1000).toFixed(1)}k`;
+  return `${Math.round(v)}`;
+};
+
 export function DonationAreaChart({ data }: { data: any[] }) {
   return (
     <div className="w-full h-[320px] pt-4">
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+        <AreaChart data={data} margin={{ top: 10, right: 12, left: 4, bottom: 0 }}>
           <defs>
             <linearGradient id="goldGradient" x1="0" y1="0" x2="0" y2="1">
               <stop offset="5%" stopColor="#BE9830" stopOpacity={0.4} />
@@ -13,7 +19,7 @@ export function DonationAreaChart({ data }: { data: any[] }) {
           </defs>
           <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#F1F5F9" />
           <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: "#64748B", fontSize: 11, fontWeight: 600 }} dy={10} />
-          <YAxis axisLine={false} tickLine={false} tick={{ fill: "#64748B", fontSize: 11, fontWeight: 600 }} tickFormatter={(v) => `K${v / 1000}k`} />
+          <YAxis width={48} axisLine={false} tickLine={false} tick={{ fill: "#64748B", fontSize: 11, fontWeight: 600 }} tickFormatter={formatAxis} />
           <Tooltip
             contentStyle={{
               backgroundColor: "rgba(15, 23, 42, 0.95)",
