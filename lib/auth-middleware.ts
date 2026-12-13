@@ -15,6 +15,7 @@ export const PUBLIC_PATHS = [
     '/delete-account',
     '/request-account-deletion',
     '/logo.png',
+    '/bimi-logo.svg',
     '/api/auth',
     '/api/account-deletion-request'
 ];
