@@ -1,8 +1,10 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import clsx from "clsx";
 import { KeyRound, ShieldCheck, ShieldOff, UserPlus, Mail, Phone } from "lucide-react";
 import { StaffUser } from "@/lib/rbac_api";
+import { MembersPagination } from "./MembersPagination";
 
 interface Props {
   members: StaffUser[];
@@ -14,6 +16,16 @@ interface Props {
 }
 
 export function MembersTable({ members, loading, busyId, onToggleActive, onResetPassword, onPromote }: Props) {
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  useEffect(() => {
+    const maxPage = Math.max(1, Math.ceil(members.length / pageSize));
+    if (page > maxPage) setPage(1);
+  }, [members.length, pageSize, page]);
+
+  const paged = members.slice((page - 1) * pageSize, page * pageSize);
+
   return (
     <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
       <div className="overflow-x-auto">
@@ -30,19 +42,17 @@ export function MembersTable({ members, loading, busyId, onToggleActive, onReset
           <tbody className="divide-y divide-gray-50">
             {loading ? (
               <tr><td colSpan={5} className="py-12 text-center text-gray-400">Loading registered members...</td></tr>
-            ) : members.length === 0 ? (
+            ) : paged.length === 0 ? (
               <tr><td colSpan={5} className="py-12 text-center text-gray-400">No registered members found.</td></tr>
             ) : (
-              members.map((u) => {
+              paged.map((u) => {
                 const init = (u.full_name || u.email || "?")[0].toUpperCase();
                 const isBusy = busyId === u.id;
                 return (
                   <tr key={u.id} className="hover:bg-gray-50/60 transition">
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-emerald-900/10 text-emerald-900 font-bold flex items-center justify-center shrink-0">
-                          {init}
-                        </div>
+                        <div className="w-9 h-9 rounded-full bg-emerald-900/10 text-emerald-900 font-bold flex items-center justify-center shrink-0">{init}</div>
                         <div>
                           <div className="font-bold text-gray-900">{u.full_name || u.username}</div>
                           <div className="text-[11px] text-gray-400 font-mono">@{u.username}</div>
@@ -68,12 +78,8 @@ export function MembersTable({ members, loading, busyId, onToggleActive, onReset
                         <button disabled={isBusy} onClick={() => onToggleActive(u)} title={u.is_active ? "Suspend Member" : "Reactivate Member"} className={clsx("p-1.5 rounded-lg transition disabled:opacity-40", u.is_active ? "text-rose-600 hover:bg-rose-50" : "text-emerald-600 hover:bg-emerald-50")}>
                           {u.is_active ? <ShieldOff className="w-4 h-4" /> : <ShieldCheck className="w-4 h-4" />}
                         </button>
-                        <button disabled={isBusy} onClick={() => onResetPassword(u)} title="Email & Copy Password Reset Link" className="p-1.5 rounded-lg text-amber-700 hover:bg-amber-50 transition disabled:opacity-40">
-                          <KeyRound className="w-4 h-4" />
-                        </button>
-                        <button disabled={isBusy} onClick={() => onPromote(u)} title="Promote to Staff Portal" className="p-1.5 rounded-lg text-emerald-700 hover:bg-emerald-50 transition disabled:opacity-40">
-                          <UserPlus className="w-4 h-4" />
-                        </button>
+                        <button disabled={isBusy} onClick={() => onResetPassword(u)} title="Email & Copy Password Reset Link" className="p-1.5 rounded-lg text-amber-700 hover:bg-amber-50 transition disabled:opacity-40"><KeyRound className="w-4 h-4" /></button>
+                        <button disabled={isBusy} onClick={() => onPromote(u)} title="Promote to Staff Portal" className="p-1.5 rounded-lg text-emerald-700 hover:bg-emerald-50 transition disabled:opacity-40"><UserPlus className="w-4 h-4" /></button>
                       </div>
                     </td>
                   </tr>
@@ -83,6 +89,9 @@ export function MembersTable({ members, loading, busyId, onToggleActive, onReset
           </tbody>
         </table>
       </div>
+      {!loading && members.length > 0 && (
+        <MembersPagination total={members.length} page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize} />
+      )}
     </div>
   );
 }
