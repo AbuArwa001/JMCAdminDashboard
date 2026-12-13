@@ -17,14 +17,20 @@ export function usePrayerTimes() {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const [c, s, o] = await Promise.all([
+      const [c, s, o] = await Promise.allSettled([
         api.get("/api/v1/prayer-times/cities/"),
         api.get("/api/v1/prayer-times/settings/"),
         api.get("/api/v1/prayer-times/overrides/"),
       ]);
-      setCities(c.data.results || c.data);
-      setSettings(s.data);
-      setOverrides(o.data.results || o.data);
+      if (c.status === "fulfilled") setCities(c.value.data.results || c.value.data || []);
+      if (s.status === "fulfilled" && s.value.data) {
+        setSettings({
+          calculation_method: s.value.data.calculation_method || "MUSLIM_WORLD_LEAGUE",
+          hijri_day_offset: Number(s.value.data.hijri_day_offset ?? 0),
+          hijri_rollover_at_maghrib: s.value.data.hijri_rollover_at_maghrib ?? true,
+        });
+      }
+      if (o.status === "fulfilled") setOverrides(o.value.data.results || o.value.data || []);
     } finally { setLoading(false); }
   };
 
