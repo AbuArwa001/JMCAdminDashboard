@@ -40,3 +40,19 @@ export const generatePasswordResetLink = async (
   return response.data;
 };
 
+export interface MemberCleanupResult {
+  deleted_count: number;
+  skipped_staff: number;
+  skipped_with_activity: number;
+}
+
+export const bulkDeleteMembers = async (userIds: string[]): Promise<MemberCleanupResult> => {
+  const response = await api.post<MemberCleanupResult>("api/v1/rbac/members/bulk-delete", { user_ids: userIds });
+  return response.data;
+};
+
+export const cleanupTestBotMembers = async (): Promise<MemberCleanupResult> => {
+  const response = await api.post<MemberCleanupResult>("api/v1/rbac/members/cleanup-test-bots");
+  return response.data;
+};
+
