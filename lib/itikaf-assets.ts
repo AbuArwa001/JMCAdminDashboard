@@ -4,7 +4,7 @@ import api from "@/lib/api";
 let cachedLogo: string | null = null;
 
 export function getItikafVerifyUrl(code: string): string {
-  const base = typeof window !== "undefined" ? window.location.origin : "https://donations.jamiamosque.co.ke";
+  const base = typeof window !== "undefined" ? window.location.origin : "https://portal.jamiamosque.co.ke";
   return `${base}/verify-itikaf/${encodeURIComponent(code)}`;
 }
 

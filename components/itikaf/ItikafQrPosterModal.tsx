@@ -17,7 +17,7 @@ export function ItikafQrPosterModal({ open, seasonLabel, onClose }: Props) {
   const [downloading, setDownloading] = useState(false);
   if (!open) return null;
 
-  const origin = typeof window !== "undefined" ? window.location.origin : "https://donations.jamiamosque.co.ke";
+  const origin = typeof window !== "undefined" ? window.location.origin : "https://portal.jamiamosque.co.ke";
   const formUrl = `${origin}/itikaf-register`;
 
   const copyLink = () => {
