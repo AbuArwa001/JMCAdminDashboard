@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { Plus, Search, ChevronLeft, ChevronRight } from "lucide-react";
 import api from "@/lib/api";
+import { toast } from "sonner";
 import { getSurahName } from "@/lib/constants/surahs";
 import { QuranAudioModal } from "./QuranAudioModal";
 import { QuranAudioTable } from "./QuranAudioTable";
@@ -18,8 +19,12 @@ const PAGE_SIZE = 15;
 
 export function QuranAudioTab({ audios, reciters, onRefresh, onDelete, isSubmitting, setIsSubmitting }: Props) {
   const [showModal, setShowModal] = useState(false);
-  const [search, setSearch] = useState(""), [filterReciter, setFilterReciter] = useState<number>(0), [page, setPage] = useState(1);
-  const [form, setForm] = useState({ id: undefined as number | undefined, surah_number: 1, reciter_id: reciters[0]?.id || 0, audio_url: "" });
+  const [search, setSearch] = useState("");
+  const [filterReciter, setFilterReciter] = useState<number>(0);
+  const [page, setPage] = useState(1);
+  const [form, setForm] = useState<{ id?: number; surah_number: number; reciter_id: number; audio_url: string; audio_file?: File | null }>({
+    id: undefined, surah_number: 1, reciter_id: reciters[0]?.id || 0, audio_url: "", audio_file: null,
+  });
 
   const filtered = useMemo(() => audios.filter((a) => {
     const matchReciter = !filterReciter || (a.reciter_id ?? a.reciter) === filterReciter;
@@ -34,19 +39,32 @@ export function QuranAudioTab({ audios, reciters, onRefresh, onDelete, isSubmitt
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      const payload = { surah_number: Number(form.surah_number), reciter_id: Number(form.reciter_id), audio_url: form.audio_url };
-      if (form.id) await api.put(`/api/v1/quran/audio/${form.id}`, payload);
-      else await api.post("/api/v1/quran/audio", payload);
+      const fd = new FormData();
+      fd.append("surah_number", String(form.surah_number));
+      fd.append("reciter_id", String(form.reciter_id));
+      fd.append("audio_url", form.audio_url || "");
+      if (form.audio_file) fd.append("audio_file", form.audio_file);
+      const cfg = { headers: { "Content-Type": "multipart/form-data" } };
+      if (form.id) await api.put(`/api/v1/quran/audio/${form.id}/`, fd, cfg);
+      else await api.post("/api/v1/quran/audio/", fd, cfg);
+      toast.success("Surah audio saved.");
       setShowModal(false);
       onRefresh();
-    } finally { setIsSubmitting(false); }
+    } catch {
+      toast.error("Failed to save Surah audio.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <h2 className="text-xl font-bold text-slate-800">Surah Audio Files ({filtered.length})</h2>
-        <button onClick={() => { setForm({ id: undefined, surah_number: 1, reciter_id: reciters[0]?.id || 0, audio_url: "" }); setShowModal(true); }} className="px-4 py-2 bg-amber-600 text-white rounded-lg font-medium flex items-center gap-2 hover:bg-amber-700 w-fit">
+        <button
+          onClick={() => { setForm({ id: undefined, surah_number: 1, reciter_id: reciters[0]?.id || 0, audio_url: "", audio_file: null }); setShowModal(true); }}
+          className="px-4 py-2 bg-amber-600 text-white rounded-lg font-medium flex items-center gap-2 hover:bg-amber-700 w-fit"
+        >
           <Plus className="w-4 h-4" /> Assign Audio
         </button>
       </div>
@@ -60,7 +78,12 @@ export function QuranAudioTab({ audios, reciters, onRefresh, onDelete, isSubmitt
           {reciters.map((r) => (<option key={r.id} value={r.id}>{r.name}</option>))}
         </select>
       </div>
-      <QuranAudioTable audios={paginated} reciters={reciters} onEdit={(a) => { setForm({ id: a.id, surah_number: a.surah_number, reciter_id: a.reciter_id ?? a.reciter, audio_url: a.audio_url }); setShowModal(true); }} onDelete={onDelete} />
+      <QuranAudioTable
+        audios={paginated}
+        reciters={reciters}
+        onEdit={(a) => { setForm({ id: a.id, surah_number: a.surah_number, reciter_id: a.reciter_id ?? a.reciter, audio_url: a.audio_url, audio_file: null }); setShowModal(true); }}
+        onDelete={onDelete}
+      />
       {totalPages > 1 && (
         <div className="flex items-center justify-between pt-2">
           <span className="text-xs text-gray-500">Page {page} of {totalPages} ({filtered.length} items)</span>

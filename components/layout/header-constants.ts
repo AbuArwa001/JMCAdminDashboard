@@ -16,7 +16,7 @@ export const PAGE_TITLES: Record<string, string> = {
   "/community/duas": "Duas",
   "/community/quran": "Quran",
   "/community/prayer-times": "Prayer Timings",
-  "/community/zakat": "Zakat Calculator",
+  "/community/zakat": "Zakat Wallet & Calculator",
   "/settings": "Portal Settings",
   "/settings/features": "Feature Toggles",
   "/users": "Staff & Access Control",

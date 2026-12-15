@@ -19,9 +19,17 @@ export default function Header({ onMenuClick, isSidebarCollapsed }: HeaderProps)
   const pageTitle = PAGE_TITLES[pathname] ?? "JMC Portal";
 
   useEffect(() => {
-    const update = () => setCurrentTime(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+    const update = () =>
+      setCurrentTime(
+        new Date().toLocaleTimeString("en-KE", {
+          timeZone: "Africa/Nairobi",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: true,
+        })
+      );
     update();
-    const timer = setInterval(update, 30000);
+    const timer = setInterval(update, 5000);
     return () => clearInterval(timer);
   }, []);
 

@@ -14,7 +14,7 @@ export const COMMUNITY_SECTIONS: MenuSection[] = [
       { name: "Duas", href: "/community/duas", icon: HandHeart, iconColor: "text-rose-400", permission: "duas.manage" },
       { name: "Quran", href: "/community/quran", icon: BookMarked, iconColor: "text-emerald-400", permission: "quran.manage" },
       { name: "Prayer Timings", href: "/community/prayer-times", icon: Clock, iconColor: "text-[#c99335]", permission: "prayer_times.manage" },
-      { name: "Zakat Calculator", href: "/community/zakat", icon: Calculator, iconColor: "text-green-400", permission: "zakat.manage" },
+      { name: "Zakat & Wallet", href: "/community/zakat", icon: Calculator, iconColor: "text-green-400", permission: "zakat.manage" },
     ],
   },
 ];

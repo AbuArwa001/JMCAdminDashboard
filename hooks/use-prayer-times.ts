@@ -1,20 +1,33 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import api from "@/lib/api";
-import { format } from "date-fns";
+import { getNairobiDateInput } from "@/lib/utils/hijri";
 
 export function usePrayerTimes() {
-  const [cities, setCities] = useState<any[]>([]), [overrides, setOverrides] = useState<any[]>([]);
+  const [cities, setCities] = useState<any[]>([]);
+  const [overrides, setOverrides] = useState<any[]>([]);
   const [settings, setSettings] = useState({
     calculation_method: "MUSLIM_WORLD_LEAGUE",
     hijri_day_offset: 0,
     hijri_rollover_at_maghrib: true,
   });
-  const [loading, setLoading] = useState(true), [isSubmitting, setIsSubmitting] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [previewCityId, setPreviewCityId] = useState<number | "">("");
-  const [previewDate, setPreviewDate] = useState(format(new Date(), "yyyy-MM-dd"));
+  const [previewDate, setPreviewDate] = useState(getNairobiDateInput());
   const [previewData, setPreviewData] = useState<any>(null);
 
-  const fetchData = async () => {
+  const loadPreviewFor = useCallback(async (cityId: number | "", targetDate: string) => {
+    if (!targetDate) return;
+    try {
+      const q = cityId ? `city=${cityId}&date=${targetDate}` : `date=${targetDate}`;
+      const res = await api.get(`/api/v1/prayer-times/?${q}`);
+      setPreviewData(res.data);
+    } catch {
+      setPreviewData(null);
+    }
+  }, []);
+
+  const fetchData = useCallback(async () => {
     try {
       setLoading(true);
       const [c, s, o] = await Promise.allSettled([
@@ -22,7 +35,16 @@ export function usePrayerTimes() {
         api.get("/api/v1/prayer-times/settings/"),
         api.get("/api/v1/prayer-times/overrides/"),
       ]);
-      if (c.status === "fulfilled") setCities(c.value.data.results || c.value.data || []);
+      let pickedCityId: number | "" = previewCityId;
+      if (c.status === "fulfilled") {
+        const list = c.value.data?.results || c.value.data || [];
+        setCities(list);
+        if (!pickedCityId && list.length > 0) {
+          const nairobi = list.find((x: any) => String(x.name || "").toLowerCase() === "nairobi");
+          pickedCityId = (nairobi || list[0]).id;
+          setPreviewCityId(pickedCityId);
+        }
+      }
       if (s.status === "fulfilled" && s.value.data) {
         setSettings({
           calculation_method: s.value.data.calculation_method || "MUSLIM_WORLD_LEAGUE",
@@ -30,19 +52,18 @@ export function usePrayerTimes() {
           hijri_rollover_at_maghrib: s.value.data.hijri_rollover_at_maghrib ?? true,
         });
       }
-      if (o.status === "fulfilled") setOverrides(o.value.data.results || o.value.data || []);
-    } finally { setLoading(false); }
-  };
+      if (o.status === "fulfilled") setOverrides(o.value.data?.results || o.value.data || []);
+      await loadPreviewFor(pickedCityId, previewDate);
+    } finally {
+      setLoading(false);
+    }
+  }, [loadPreviewFor, previewCityId, previewDate]);
 
-  useEffect(() => { fetchData(); }, []);
+  useEffect(() => {
+    fetchData();
+  }, []);
 
-  const loadPreview = async () => {
-    if (!previewCityId || !previewDate) return;
-    try {
-      const res = await api.get(`/api/v1/prayer-times/?city=${previewCityId}&date=${previewDate}`);
-      setPreviewData(res.data);
-    } catch { setPreviewData(null); }
-  };
+  const loadPreview = () => loadPreviewFor(previewCityId, previewDate);
 
   const toggleCityActive = async (city: any) => {
     await api.patch(`/api/v1/prayer-times/cities/${city.id}/`, { is_active: !city.is_active });
@@ -55,6 +76,9 @@ export function usePrayerTimes() {
     fetchData();
   };
 
-  return { cities, overrides, settings, setSettings, loading, isSubmitting, setIsSubmitting, previewCityId, setPreviewCityId, previewDate, setPreviewDate, previewData, fetchData, loadPreview, toggleCityActive, deleteOverride };
+  return {
+    cities, overrides, settings, setSettings, loading, isSubmitting, setIsSubmitting,
+    previewCityId, setPreviewCityId, previewDate, setPreviewDate, previewData,
+    fetchData, loadPreview, toggleCityActive, deleteOverride,
+  };
 }
-
