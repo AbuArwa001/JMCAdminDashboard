@@ -50,3 +50,4 @@ __pycache__/
 scripts/
 .venv/
 seed_campaigns.json
+/docs
