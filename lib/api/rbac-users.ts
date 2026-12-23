@@ -4,12 +4,14 @@ import { StaffInviteResponse, StaffUser, StaffUserInput, StaffUserUpdateInput } 
 export const getStaffUsers = async (
   scope: "staff" | "all" = "staff",
   search?: string,
-  roleId?: string
+  roleId?: string,
+  includeDeleted = false
 ): Promise<StaffUser[]> => {
   const params = new URLSearchParams();
   params.set("scope", scope);
   if (search) params.set("search", search);
   if (roleId) params.set("role_id", roleId);
+  if (includeDeleted) params.set("include_deleted", "true");
   const response = await api.get<StaffUser[]>(`api/v1/rbac/users?${params.toString()}`);
   return response.data;
 };

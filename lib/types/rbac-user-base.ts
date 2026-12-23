@@ -13,5 +13,9 @@ export interface StaffUser {
   role?: RoleSummary | null;
   ss_login?: string | null;
   firebase_uid?: string | null;
+  is_deleted?: boolean;
+  deleted_at?: string | null;
+  deleted_email?: string | null;
+  deletion_reason?: string | null;
 }
 

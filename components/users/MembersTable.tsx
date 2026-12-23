@@ -69,17 +69,22 @@ export function MembersTable({ members, loading, busyId, selectedIds, onToggleSe
                       </div>
                     </td>
                     <td className="py-3 px-4 space-y-0.5">
-                      <div className="flex items-center gap-1.5 text-gray-700"><Mail className="w-3 h-3 text-gray-400" /> {u.email}</div>
+                      <div className="flex items-center gap-1.5 text-gray-700"><Mail className="w-3 h-3 text-gray-400" /> {u.is_deleted ? (u.deleted_email || u.email) : u.email}</div>
                       {u.phone_number && <div className="flex items-center gap-1.5 text-gray-500 text-[11px]"><Phone className="w-3 h-3 text-gray-400" /> {u.phone_number}</div>}
+                      {u.is_deleted && u.deletion_reason && <div className="text-[11px] text-rose-600 italic truncate max-w-[220px]">Reason: {u.deletion_reason}</div>}
                     </td>
-                    <td className="py-3 px-4"><span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">{u.firebase_uid ? "Mobile / Web App" : "Portal / Seeded"}</span></td>
-                    <td className="py-3 px-4"><span className={clsx("px-2.5 py-0.5 rounded-full text-[10px] font-bold border", u.is_active ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-rose-50 text-rose-700 border-rose-200")}>{u.is_active ? "Active" : "Suspended"}</span></td>
+                    <td className="py-3 px-4"><span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">{u.is_deleted ? "Self-Deleted" : u.firebase_uid ? "Mobile / Web App" : "Portal / Seeded"}</span></td>
+                    <td className="py-3 px-4"><span className={clsx("px-2.5 py-0.5 rounded-full text-[10px] font-bold border", u.is_deleted ? "bg-gray-100 text-gray-600 border-gray-300" : u.is_active ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-rose-50 text-rose-700 border-rose-200")}>{u.is_deleted ? "Deleted" : u.is_active ? "Active" : "Suspended"}</span></td>
                     <td className="py-3 px-4 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-1">
-                        <button disabled={isBusy} onClick={() => onToggleActive(u)} title={u.is_active ? "Suspend Member" : "Reactivate Member"} className={clsx("p-1.5 rounded-lg transition disabled:opacity-40", u.is_active ? "text-rose-600 hover:bg-rose-50" : "text-emerald-600 hover:bg-emerald-50")}>{u.is_active ? <ShieldOff className="w-4 h-4" /> : <ShieldCheck className="w-4 h-4" />}</button>
-                        <button disabled={isBusy} onClick={() => onResetPassword(u)} title="Email & Copy Password Reset Link" className="p-1.5 rounded-lg text-amber-700 hover:bg-amber-50 transition disabled:opacity-40"><KeyRound className="w-4 h-4" /></button>
-                        <button disabled={isBusy} onClick={() => onPromote(u)} title="Promote to Staff Portal" className="p-1.5 rounded-lg text-emerald-700 hover:bg-emerald-50 transition disabled:opacity-40"><UserPlus className="w-4 h-4" /></button>
-                      </div>
+                      {!u.is_deleted ? (
+                        <div className="inline-flex items-center gap-1">
+                          <button disabled={isBusy} onClick={() => onToggleActive(u)} title={u.is_active ? "Suspend Member" : "Reactivate Member"} className={clsx("p-1.5 rounded-lg transition disabled:opacity-40", u.is_active ? "text-rose-600 hover:bg-rose-50" : "text-emerald-600 hover:bg-emerald-50")}>{u.is_active ? <ShieldOff className="w-4 h-4" /> : <ShieldCheck className="w-4 h-4" />}</button>
+                          <button disabled={isBusy} onClick={() => onResetPassword(u)} title="Email & Copy Password Reset Link" className="p-1.5 rounded-lg text-amber-700 hover:bg-amber-50 transition disabled:opacity-40"><KeyRound className="w-4 h-4" /></button>
+                          <button disabled={isBusy} onClick={() => onPromote(u)} title="Promote to Staff Portal" className="p-1.5 rounded-lg text-emerald-700 hover:bg-emerald-50 transition disabled:opacity-40"><UserPlus className="w-4 h-4" /></button>
+                        </div>
+                      ) : (
+                        <span className="text-[11px] text-gray-400">{u.deleted_at ? new Date(u.deleted_at).toLocaleDateString() : "Archived"}</span>
+                      )}
                     </td>
                   </tr>
                 );
